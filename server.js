@@ -127,7 +127,9 @@ const setupDeepgram = (ws) => {
       console.log("deepgram: disconnected");
       log('deepgram: disconnected')
       clearInterval(keepAlive);
-      deepgram.finish();
+      if (deepgram.getReadyState() === 1) {
+        deepgram.finish();
+      }
     });
 
     deepgram.addListener(LiveTranscriptionEvents.Error, async (error) => {
@@ -165,9 +167,8 @@ wss.on("connection", (ws) => {
       console.log("socket: retrying connection to deepgram");
       log('reattempting to send data')
       /* Attempt to reopen the Deepgram connection */
-      deepgram.finish();
       deepgram.removeAllListeners();
-      deepgram = setupDeepgram(socket);
+      deepgram = setupDeepgram(ws);
     } else {
       console.log("socket: data couldn't be sent to deepgram");
     }
@@ -176,7 +177,9 @@ wss.on("connection", (ws) => {
   ws.on("close", () => {
     console.log("socket: client disconnected");
     log('socket: client disconnected')
-    deepgram.finish();
+    if (deepgram.getReadyState() === 1) {
+      deepgram.finish();
+    }
     deepgram.removeAllListeners();
     deepgram = null;
   });
